@@ -79,6 +79,15 @@ jobs:
 
     - name: Run npm install
       run: npm install
+
+    # When the pins changed, put the matching attribution in the same bot commit, so its PR passes the
+    # dependency-attribution check. If regeneration fails, the bump still goes out and its PR's check flags the file.
+    - name: Regenerate dependency attribution
+      run: |
+        if ! git diff --quiet && ! scripts/generate_dependency_attribution.sh; then
+          echo "::warning::Couldn't regenerate attribution/DEPENDENCY_ATTRIBUTION." \
+            "The bump PR's dependency-attribution check will flag it."
+        fi
     
     - name: Check for changes and commit
       id: check_changes
