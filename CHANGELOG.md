@@ -13,6 +13,10 @@ If your change does not need a CHANGELOG entry, add the "skip changelog" label t
 
 ## Unreleased
 
+- feat: ship dependency attribution with the Docker image. It now ships `/attribution/DEPENDENCY_ATTRIBUTION`
+  (every bundled third-party dependency, including what is statically linked into `/bin/cp`), and
+  `/THIRD-PARTY-LICENSES` moves to `/attribution/SOURCE_CODE_COMPLIANCE`.
+
 ## v0.15.0 - 2026-11-20
 
 - fix: in Lambda, treat empty `OTEL_EXPORTER_OTLP_ENDPOINT` and `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` values as

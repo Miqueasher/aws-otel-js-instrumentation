@@ -255,10 +255,32 @@ jobs:
           npm run lint:markdown
           npm run lint:readme
 
+  dependency-attribution:
+    # Fork PRs run on GitHub-hosted runners; the CodeBuild webhook requires approval for them.
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || fromJSON(format('["codebuild-adot-js-runner-{0}-{1}", "image:ubuntu-8.0", "instance-size:small"]', github.run_id, github.run_attempt)) }}
+    steps:
+      - name: Checkout Repo @ SHA - ${{ github.sha }}
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 #v5.0.0
+
+      - name: Test attribution scripts
+        run: python3 -m unittest discover -s scripts/attribution/tests -t scripts/attribution
+
+      - name: Check committed attribution matches regeneration
+        run: |
+          scripts/generate_dependency_attribution.sh
+          if ! git diff --quiet -- attribution/DEPENDENCY_ATTRIBUTION; then
+            echo "::error::committed file differs from regeneration: attribution/DEPENDENCY_ATTRIBUTION"
+            git diff --stat -- attribution/DEPENDENCY_ATTRIBUTION
+            exit 1
+          fi
+
+      - name: Validate dependency licenses
+        run: scripts/validate_dependency_attribution.sh .github/allowed-licenses.yml
+
   all-pr-checks-pass:
     # Fork PRs run on GitHub-hosted runners; the CodeBuild webhook requires approval for them.
     runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || fromJSON(format('["codebuild-adot-js-runner-{0}-{1}", "image:ubuntu-8.0", "instance-size:small"]', github.run_id, github.run_attempt)) }}
-    needs: [static-code-checks, contract-tests, instrumentation-tests, lint, build, unit-tests, build-and-scan-image, build-lambda]
+    needs: [static-code-checks, contract-tests, instrumentation-tests, lint, build, unit-tests, build-and-scan-image, build-lambda, dependency-attribution]
     if: always()
     steps:
       - name: Checkout to get workflow file
