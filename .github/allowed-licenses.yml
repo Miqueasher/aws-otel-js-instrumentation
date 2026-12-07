@@ -9,7 +9,6 @@ allow-licenses:
   - BSD-Source-Code
   - bzip2-1.0.6
   - curl
-  - ISC
   - JSON
   - MIT
   - NTP
