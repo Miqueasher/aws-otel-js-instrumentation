@@ -6,7 +6,7 @@
     "Name": "@aws-crypto/crc32",
     "NoticeText": "UNKNOWN",
     "URL": "https://github.com/aws/aws-sdk-js-crypto-helpers/tree/master/packages/crc32",
-    "Version": "5.2.0"
+    "Version": "9.2.0"
   },
   {
     "Author": "AWS Crypto Tools Team",
